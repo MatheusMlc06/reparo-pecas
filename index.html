@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reparo de Peças · Demo</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#26313d;--fg:#e6edf3;--muted:#8b98a5;--accent:#3b82f6;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--vio:#a78bfa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:18px;margin:0}header small{color:var(--muted)}
+main{padding:20px;display:grid;gap:18px;max-width:1350px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h2{font-size:14px;margin:0 0 12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+button,select,input,textarea{font:inherit;color:var(--fg);background:#0b1016;border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+button{background:var(--accent);border-color:var(--accent);font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button.sm{padding:4px 9px;font-size:12px}
+button.ok{background:var(--ok);border-color:var(--ok);color:#052e16}button.bad{background:var(--bad);border-color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{display:grid;gap:4px;font-size:12px;color:var(--muted);text-transform:uppercase}
+.form .full{grid-column:1/-1}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{background:#0b1016;border:1px solid var(--line);color:var(--fg);padding:6px 12px;border-radius:99px;cursor:pointer;font-weight:600;font-size:13px}
+.tab.on{background:var(--accent);border-color:var(--accent)}
+.tab span{opacity:.75;margin-left:4px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+td.wrap{white-space:normal;min-width:180px}
+th{font-size:12px;color:var(--muted);text-transform:uppercase}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700}
+.s-LIB{background:#422006;color:#fcd34d}.s-REP{background:#1e3a8a;color:#bfdbfe}.s-QA{background:#3b0764;color:#e9d5ff}
+.s-RET{background:#083344;color:#a5f3fc}.s-BAR{background:#1f2937;color:#d1d5db}.s-FIM{background:#14532d;color:#86efac}.s-REF{background:#450a0a;color:#fca5a5}
+.muted{color:var(--muted)}
+.flow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px}
+.flow i{font-style:normal;color:var(--muted)}
+dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;max-width:560px;width:92%}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.hist{font-size:13px;border-left:2px solid var(--line);padding-left:10px;display:grid;gap:6px;max-height:240px;overflow:auto}
+.toast{position:fixed;right:16px;bottom:16px;background:var(--ok);color:#052e16;padding:10px 14px;border-radius:6px;font-weight:600;display:none}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Reparo de Peças</h1><small>Controle de peças avariadas: liberação, reparo, inspeção de qualidade e barcode · dados fictícios</small></div>
+  <div class="row"><span class="muted">Perfil:</span>
+    <select id="perfil"><option value="L">Líder</option><option value="R">Reparador</option><option value="Q">Inspetor QA</option><option value="G">Gestor</option></select>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <h2>Fluxo</h2>
+    <div class="flow"><span class="badge s-LIB">AGUARDANDO LIBERAÇÃO</span><i>líder →</i><span class="badge s-REP">EM REPARO</span><i>reparador →</i><span class="badge s-QA">INSPEÇÃO QA</span><i>OK →</i><span class="badge s-RET">AGUARDANDO RETIRADA</span><i>retirada →</i><span class="badge s-BAR">AGUARDANDO BARCODE</span><i>barcode →</i><span class="badge s-FIM">FINALIZADO</span><i>· NOK →</i><span class="badge s-REF">REFUGO</span></div>
+  </section>
+  <section class="card">
+    <h2>Registrar peça avariada</h2>
+    <form class="form" id="fCad">
+      <label>Modelo<select name="modelo"><option>SUV-M</option><option>SUV-G</option><option>SEDAN</option></select></label>
+      <label>Peça<select name="peca"><option>Porta dianteira LE</option><option>Porta traseira LD</option><option>Capô</option><option>Tampa traseira</option><option>Para-lama LE</option><option>Teto</option></select></label>
+      <label>Região<select name="regiao"><option>Superior</option><option>Inferior</option><option>Lateral</option><option>Borda</option></select></label>
+      <label>Área de reparo<select name="area"><option>REPARO 040</option><option>REPARO PROCESSO</option></select></label>
+      <label>Responsável pela avaria<select name="resp"><option>Armação</option><option>Pintura</option><option>Montagem</option><option>Fornecedor</option><option>CKD</option></select></label>
+      <label class="full">Não conformidade<textarea name="causa" maxlength="1000" rows="2" placeholder="Ex.: amassado de 2 cm próximo à maçaneta" required></textarea></label>
+      <div class="full"><button type="submit">Registrar</button></div>
+    </form>
+  </section>
+  <section class="card">
+    <div class="row" style="justify-content:space-between"><div class="tabs" id="tabs"></div>
+      <div class="row"><input id="busca" placeholder="Buscar nº, peça, causa..." style="width:220px"><button class="ghost sm" id="btnCsv">Exportar CSV</button></div></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Nº</th><th>Data</th><th>Modelo</th><th>Peça</th><th>Não conformidade</th><th>Região</th><th>Área</th><th>Resp. avaria</th><th>Status</th><th>Ações</th></tr></thead><tbody id="tb"></tbody></table></div>
+  </section>
+</main>
+<dialog id="dlg"><h3 id="dTit" style="margin-top:0"></h3><div id="dBody"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="ghost" id="dClose">Fechar</button></div></dialog>
+<div class="toast" id="toast"></div>
+<script>
+var KEY='reparo_pecas_demo_v1';
+var NOMES={L:'Carlos (Líder)',R:'Ana (Reparadora)',Q:'Pedro (QA)',G:'Júlia (Gestora)'};
+var ST={LIB:'AGUARDANDO LIBERAÇÃO',REP:'EM REPARO',QA:'INSPEÇÃO QA',RET:'AGUARDANDO RETIRADA',BAR:'AGUARDANDO BARCODE',FIM:'FINALIZADO',REF:'REFUGO'};
+var TABS=[['TODOS','Todos'],['LIB','Liberação'],['REP','Reparo'],['QA','Inspeção'],['RET','Retirada'],['BAR','Barcode'],['FIM','Finalizados'],['REF','Refugo']];
+var tab='TODOS';
+var st=load();
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function agora(){return new Date().toISOString()}
+function fdt(d){return new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
+function toast(t){var el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){el.style.display='none'},2000)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s)return s}catch(e){}
+  var s={n:16000,itens:[]};
+  var ex=[['SUV-M','Porta dianteira LE','Amassado de 2 cm próximo à maçaneta','Lateral','REPARO 040','Armação','LIB'],
+    ['SEDAN','Capô','Risco na pintura de 15 cm','Superior','REPARO PROCESSO','Pintura','REP'],
+    ['SUV-G','Tampa traseira','Desalinhamento da borda','Borda','REPARO 040','Montagem','QA'],
+    ['SUV-M','Para-lama LE','Ondulação na chapa','Lateral','REPARO 040','Fornecedor','RET'],
+    ['SEDAN','Teto','Bolha na pintura','Superior','REPARO PROCESSO','Pintura','BAR'],
+    ['SUV-G','Porta traseira LD','Trinca no reforço interno','Inferior','REPARO 040','CKD','REF']];
+  ex.forEach(function(e){s.n++;s.itens.push({id:s.n,dt:agora(),modelo:e[0],peca:e[1],causa:e[2],regiao:e[3],area:e[4],resp:e[5],status:e[6],barcode:'',hist:[{dt:agora(),u:'Sistema',a:'Registro de exemplo'}]})});
+  return s}
+function perfil(){return $('perfil').value}
+function pode(i){var p=perfil();
+  if(i.status==='LIB')return p==='L'||p==='G';
+  if(i.status==='REP')return p==='R'||p==='L'||p==='G';
+  if(i.status==='QA')return p==='Q'||p==='G';
+  if(i.status==='RET')return p==='L'||p==='G'||p==='R';
+  if(i.status==='BAR')return true;
+  return false}
+function acoes(i){if(!pode(i))return '<span class="muted">-</span>';
+  var b={LIB:'<button class="sm" data-act="lib" data-id="'+i.id+'">Liberar p/ reparo</button>',
+    REP:'<button class="sm" data-act="rep" data-id="'+i.id+'">Concluir reparo</button>',
+    QA:'<button class="sm ok" data-act="qok" data-id="'+i.id+'">OK</button> <button class="sm bad" data-act="qnok" data-id="'+i.id+'">NOK</button>',
+    RET:'<button class="sm" data-act="ret" data-id="'+i.id+'">Retirar peça</button>',
+    BAR:'<button class="sm" data-act="bar" data-id="'+i.id+'">Informar barcode</button>'};
+  return b[i.status]||''}
+function filtrados(){var q=$('busca').value.trim().toLowerCase();
+  return st.itens.filter(function(i){return(tab==='TODOS'||i.status===tab)&&(!q||(i.id+' '+i.peca+' '+i.causa+' '+i.modelo+' '+i.resp).toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return b.id-a.id})}
+function render(){
+  $('tabs').innerHTML=TABS.map(function(t){var c=t[0]==='TODOS'?st.itens.length:st.itens.filter(function(i){return i.status===t[0]}).length;
+    return '<button class="tab'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'">'+t[1]+'<span>'+c+'</span></button>'}).join('');
+  var l=filtrados();
+  $('tb').innerHTML=l.map(function(i){return '<tr><td><a href="#" data-det="'+i.id+'" style="color:var(--accent)">'+i.id+'</a></td><td>'+fdt(i.dt)+'</td><td>'+esc(i.modelo)+'</td><td>'+esc(i.peca)+'</td><td class="wrap">'+esc(i.causa)+'</td><td>'+esc(i.regiao)+'</td><td>'+esc(i.area)+'</td><td>'+esc(i.resp)+'</td><td><span class="badge s-'+i.status+'">'+ST[i.status]+'</span></td><td>'+acoes(i)+'</td></tr>'}).join('')||'<tr><td colspan="10" class="muted">Nenhuma peça nesta aba.</td></tr>';
+}
+function muda(i,novo,acao){i.status=novo;i.hist.push({dt:agora(),u:NOMES[perfil()],a:acao+' → '+ST[novo]});save();render();toast(acao)}
+$('fCad').onsubmit=function(e){e.preventDefault();var f=new FormData(this);st.n++;
+  st.itens.push({id:st.n,dt:agora(),modelo:f.get('modelo'),peca:f.get('peca'),causa:f.get('causa').trim(),regiao:f.get('regiao'),area:f.get('area'),resp:f.get('resp'),status:'LIB',barcode:'',hist:[{dt:agora(),u:NOMES[perfil()],a:'Peça registrada'}]});
+  save();this.reset();tab='LIB';render();toast('Peça nº '+st.n+' registrada')};
+document.addEventListener('click',function(e){var t=e.target;
+  if(t.dataset.tab){tab=t.dataset.tab;render();return}
+  var tb=t.closest('[data-tab]');if(tb){tab=tb.dataset.tab;render();return}
+  if(t.dataset.det){e.preventDefault();detalhe(+t.dataset.det);return}
+  if(!t.dataset.act)return;
+  var i=st.itens.find(function(x){return x.id==t.dataset.id});
+  switch(t.dataset.act){
+    case 'lib':muda(i,'REP','Liberada para reparo');break;
+    case 'rep':muda(i,'QA','Reparo concluído');break;
+    case 'qok':muda(i,'RET','Inspeção aprovada');break;
+    case 'qnok':muda(i,'REF','Inspeção reprovada');break;
+    case 'ret':muda(i,'BAR','Peça retirada');break;
+    case 'bar':var c=prompt('Barcode da peça (nº '+i.id+'):');if(c&&c.trim()){i.barcode=c.trim();muda(i,'FIM','Barcode '+i.barcode+' registrado')}break;
+  }});
+function detalhe(id){var i=st.itens.find(function(x){return x.id===id});
+  $('dTit').textContent='Peça nº '+i.id+' · '+i.peca;
+  $('dBody').innerHTML='<p><b>Modelo:</b> '+esc(i.modelo)+' · <b>Região:</b> '+esc(i.regiao)+' · <b>Área:</b> '+esc(i.area)+'<br><b>Não conformidade:</b> '+esc(i.causa)+'<br><b>Barcode:</b> '+(esc(i.barcode)||'-')+'<br><b>Status:</b> <span class="badge s-'+i.status+'">'+ST[i.status]+'</span></p><h4>Histórico</h4><div class="hist">'+i.hist.slice().reverse().map(function(h){return '<div><span class="muted">'+fdt(h.dt)+'</span> · <b>'+esc(h.u)+'</b><br>'+esc(h.a)+'</div>'}).join('')+'</div>';
+  $('dlg').showModal()}
+$('dClose').onclick=function(){$('dlg').close()};
+$('perfil').onchange=render;$('busca').oninput=render;
+$('btnCsv').onclick=function(){var l=filtrados();var linhas=[['Nº','Data','Modelo','Peça','Não conformidade','Região','Área','Resp. avaria','Status','Barcode']].concat(l.map(function(i){return[i.id,fdt(i.dt),i.modelo,i.peca,i.causa,i.regiao,i.area,i.resp,ST[i.status],i.barcode]}));
+  var csv=linhas.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(';')}).join(String.fromCharCode(13,10));
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([String.fromCharCode(65279)+csv],{type:'text/csv'}));a.download='reparo_pecas.csv';a.click()};
+render();
+</script>
+</body>
+</html>
